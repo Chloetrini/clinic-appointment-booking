@@ -23,6 +23,7 @@ Every API request needs an `X-API-Key` header (missing or wrong key returns 401)
 - **Retries are safe (level 4).** An `Idempotency-Key` is stored with a hash of the request body and the response. Same key and body replays the stored response; same key with a different body is 422. A transaction-scoped advisory lock on the key makes two simultaneous retries safe.
 - **Rate limit (level 5).** Attempts are stored per email. A per-email advisory lock keeps the count exact under bursts, so the 6th attempt in a minute is 429 with a whole-second `Retry-After`. State lives in Postgres, so it holds across serverless instances.
 - **The web page** calls `/web/*`, which runs the same handlers but adds no key requirement and does not expose `/reset`. The key-protected API is unchanged.
+- **There is always something to book.** Opening the page adds any missing slots for the next 10 days from the doctors' weekly rota (`ROTA` in `main.py`). Slot ids are built from the doctor and the time, and the insert ignores ids that already exist, so it never duplicates a slot or touches a booking.
 
 ## Run locally
 

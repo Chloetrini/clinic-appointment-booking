@@ -123,6 +123,12 @@ def main():
 
     # page route: works without a key, but cannot reset
     check("/web/slots needs no key", call("GET", "/web/slots", key=None)[0], 200)
+    with ThreadPoolExecutor(8) as ex:  # several people open the page at the same moment
+        opened = list(ex.map(lambda _: call("GET", "/web/slots", key=None), range(8)))
+    rota = [s for s in opened[-1][1]["slots"] if s["id"].startswith("dr-")]
+    check("page opened by 8 people at once", {r[0] for r in opened}, {200})
+    check("page always has rota slots", len(rota) > 0, True)
+    check("rota slots are in the future", all(datetime.fromisoformat(s["start"]) > datetime.now(timezone.utc) for s in rota), True)
     check("/web/reset is not exposed", call("POST", "/web/reset", {"slots": []}, key=None)[0], 404)
 
     print("\nall passed" if not failures else f"\n{failures} FAILED")

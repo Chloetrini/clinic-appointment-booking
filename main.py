@@ -14,7 +14,7 @@ import re
 import threading
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +35,17 @@ RATE_LIMIT = 5
 RATE_WINDOW_SECONDS = 60
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$")
 INDEX_HTML = Path(__file__).parent / "public" / "index.html"
+
+# The web page's rota: when each doctor sees patients, in Lagos time (UTC+1 all year, no daylight saving)
+LAGOS = timezone(timedelta(hours=1))
+ROTA_DAYS = 10
+SLOT_LENGTH = timedelta(minutes=30)
+ROTA = {  # doctor: {weekday (Monday is 0): (first slot, closing time)}
+    "Dr Ade": {0: ("09:00", "13:00"), 1: ("09:00", "13:00"), 2: ("12:00", "16:00"),
+               3: ("09:00", "13:00"), 4: ("09:00", "12:00")},
+    "Dr Bello": {0: ("12:00", "16:00"), 2: ("09:00", "13:00"), 3: ("13:00", "16:30"),
+                 4: ("11:00", "15:00"), 5: ("10:00", "13:00")},
+}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS slots (
@@ -187,7 +198,7 @@ def healthz():
 
 
 api = APIRouter()   # needs the key
-web = APIRouter()   # used by the page: same handlers, no /reset
+web = APIRouter()   # used by the page: same booking handlers, rota-filled /slots, no /reset
 
 
 def both(path: str, methods: list[str], fn) -> None:
@@ -207,6 +218,36 @@ def list_slots(request: Request):
             rows = conn.execute(sql.format(where="")).fetchall()
     return {"slots": [{"id": r["id"], "provider": r["provider"], "start": r["start_raw"],
                        "end": r["end_raw"], "available": r["available"]} for r in rows]}
+
+
+def rota_slots(now: datetime) -> list[tuple]:
+    """Every slot the rota gives from now until ROTA_DAYS ahead. Ids come from doctor and time, so they never change."""
+    rows = []
+    for offset in range(ROTA_DAYS):
+        date = (now.astimezone(LAGOS) + timedelta(days=offset)).date()
+        for doctor, week in ROTA.items():
+            if date.weekday() not in week:
+                continue
+            start, close = (datetime.fromisoformat(f"{date}T{t}").replace(tzinfo=LAGOS) for t in week[date.weekday()])
+            while start < close:
+                if start > now:
+                    slot_id = f"{doctor.lower().replace(' ', '-')}-{start:%Y%m%d-%H%M}"
+                    rows.append((slot_id, doctor, start.isoformat(), (start + SLOT_LENGTH).isoformat(), start))
+                start += SLOT_LENGTH
+    return rows
+
+
+def list_slots_for_page(request: Request):
+    """The page's version of GET /slots: adds any missing rota slots first, so there is always something to book."""
+    rows = rota_slots(datetime.now(timezone.utc))
+    with pool().connection() as conn:
+        ids = [r[0] for r in rows]
+        found = conn.execute("SELECT count(*) AS n FROM slots WHERE id = ANY(%s)", (ids,)).fetchone()["n"]
+        if found < len(rows):  # normally once a day; if two visitors get here together, the second insert does nothing
+            with conn.cursor() as cur:
+                cur.executemany("INSERT INTO slots (id, provider, start_raw, end_raw, start_at) "
+                                "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (id) DO NOTHING", rows)
+    return list_slots(request)
 
 
 def reset(body: Any = Body(default=None)):
@@ -340,7 +381,8 @@ def cancel_booking(id: str):
     return fail(409, "booking is already cancelled") if exists else fail(404, "booking not found")
 
 
-both("/slots", ["GET"], list_slots)
+api.add_api_route("/slots", list_slots, methods=["GET"])
+web.add_api_route("/slots", list_slots_for_page, methods=["GET"])
 both("/bookings", ["POST"], create_booking)
 both("/bookings", ["GET"], list_bookings)
 both("/bookings/{id}", ["GET"], get_booking)
