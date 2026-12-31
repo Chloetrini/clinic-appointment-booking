@@ -4,203 +4,232 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clinic Booking: pick a time to see a doctor</title>
-<meta name="description" content="Choose a doctor and a time, write your name on the card, and your clinic appointment is booked.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 8h9l3 3h14v17H3z' fill='%23f1d994' stroke='%231b2a49' stroke-width='2'/%3E%3Cpath d='M16 14v10M11 19h10' stroke='%239c1f17' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="description" content="Choose a doctor and a time, add your name and email, and your clinic appointment is booked.">
+<meta name="theme-color" content="#0f5743">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='7' fill='%230f5743'/%3E%3Cpath d='M13 7v12M7 13h12' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=Kalam:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,700..800&family=Kalam:wght@400&family=Schibsted+Grotesk:wght@400..700&display=swap">
 <script>
   // apply a saved choice before the page paints, so there is no flash of the wrong theme
   try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
 </script>
 <style>
-  /* Navy ink on cool paper, with one manila hospital card that fills in as you choose. */
+  /* A clinic wall painted green along the top, and Lagos danfo yellow for the time you pick and the panel that books it. */
   :root {
-    --page:#e6ecf0; --sheet:#ffffff; --ink:#1b2a49; --muted:#505c73; --line:#c3cdd8; --tab:#d3dce4;
-    --btn:#1b2a49; --btn-ink:#ffffff; --bad:#a3231b; --good:#1c6b3f;
-    --manila:#f1d994; --manila-edge:#d3b565; --manila-line:#bd9d4c; --card-ink:#1b2a49; --card-label:#5c4a17; --pen:#1d3f9e; --stamp:#9c1f17;
+    --page:#eff3f1; --cell:#ffffff; --cell-hover:#dcebe4; --ink:#14211c; --muted:#53645c; --line:#d3ddd8; --field:#ffffff;
+    --wall:#0f5743; --on-wall:#ffffff; --on-wall-soft:#c6e2d7;
+    --pick:#ffc52e; --on-pick:#14211c; --on-pick-soft:#4d3d08; --on-pick-bad:#8c1c0b; --pen:#1d3f9e;
+    --btn:#14211c; --btn-ink:#ffffff; --bad:#a8301c; --good:#0f6b4c;
+    --r:8px; --sign:"Big Shoulders","Arial Narrow",Arial,sans-serif; --ease:cubic-bezier(.2,0,0,1);
     color-scheme:light;
   }
-  @media (prefers-color-scheme:dark) {
-    :root:not([data-theme="light"]) { --page:#10182a; --sheet:#1b2740; --ink:#e9eef7; --muted:#a9b5cb; --line:#3a4966; --tab:#151f35;
-      --btn:#e6cc84; --btn-ink:#1b2a49; --bad:#ffaaa1; --good:#8fdcae; --manila:#e6cc84; --manila-edge:#b89a4e; --manila-line:#ae8f42; color-scheme:dark; }
-  }
-  :root[data-theme="dark"] { --page:#10182a; --sheet:#1b2740; --ink:#e9eef7; --muted:#a9b5cb; --line:#3a4966; --tab:#151f35;
-    --btn:#e6cc84; --btn-ink:#1b2a49; --bad:#ffaaa1; --good:#8fdcae; --manila:#e6cc84; --manila-edge:#b89a4e; --manila-line:#ae8f42; color-scheme:dark; }
+  @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { --page:#0f1714; --cell:#1d2924; --cell-hover:#293a33; --ink:#e8f0ec; --muted:#a3b5ad; --line:#2c3b35; --field:#1d2924; --wall:#0c4536; --pick:#f5bb25; --btn:#e8f0ec; --btn-ink:#0f1714; --bad:#ffb3a7; --good:#86d9b5; color-scheme:dark; } }
+  :root[data-theme="dark"] { --page:#0f1714; --cell:#1d2924; --cell-hover:#293a33; --ink:#e8f0ec; --muted:#a3b5ad; --line:#2c3b35; --field:#1d2924; --wall:#0c4536; --pick:#f5bb25; --btn:#e8f0ec; --btn-ink:#0f1714; --bad:#ffb3a7; --good:#86d9b5; color-scheme:dark; }
 
   *{box-sizing:border-box}
   [hidden]{display:none!important}
   html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-  body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif}
+  body{margin:0;background:var(--page);color:var(--ink);font:400 1rem/1.5 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;word-spacing:.05em;-webkit-font-smoothing:antialiased}
   h1,h2,h3,p,dl,dd{margin:0}
+  h1,h2,h3{word-spacing:.1em;text-wrap:balance;line-height:1.15;letter-spacing:-.015em}
   button,input{font:inherit;color:inherit}
+  button,a,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   button{cursor:pointer}
   a{color:inherit;text-underline-offset:3px}
+  ::selection{background:var(--pick);color:var(--on-pick)}
+  .panel ::selection{background:var(--on-pick);color:var(--pick)}
   :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
-  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .wrap{max-width:1136px;margin:0 auto;padding:0 32px}
+  .skip{position:absolute;left:16px;top:-60px;z-index:10;padding:12px 16px;border-radius:var(--r);background:var(--btn);color:var(--btn-ink)}
+  .skip:focus{top:12px}
 
-  header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:20px;padding-bottom:20px}
-  .name{display:inline-flex;align-items:center;min-height:44px;font-weight:750;font-stretch:80%;font-size:1.3rem;text-decoration:none;white-space:nowrap}
-  header nav{display:flex;align-items:center;gap:6px}
-  header nav a,.theme{min-height:44px;display:inline-flex;align-items:center;padding:0 10px;font-size:1rem}
-  .theme{border:0;background:none;text-decoration:underline;text-underline-offset:3px}
-  header nav a:hover,.theme:hover{text-decoration-thickness:2px}
+  header,.wall{background:var(--wall);color:var(--on-wall)}
+  :is(header,.top) :focus-visible{outline-color:var(--on-wall)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px}
+  .name{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:700;font-size:1.06rem;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+  .name svg{width:26px;height:26px}
+  header nav{display:flex;align-items:center;gap:4px}
+  header nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:var(--r);font-weight:500;text-decoration:none}
+  .theme{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--r);background:none}
+  header nav a:hover,.theme:hover{background:color-mix(in srgb,var(--on-wall) 14%,transparent)}
+  .theme svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-  .intro{padding:36px 0 40px}
-  h1{font-weight:780;font-stretch:75%;font-size:clamp(2.9rem,8.2vw,5.9rem);line-height:.94;letter-spacing:-.012em;text-wrap:balance}
-  .intro p{margin-top:18px;max-width:50ch;font-size:1.13rem;color:var(--muted)}
+  /* the wall runs edge to edge behind the first row; the yellow panel stands across both rows */
+  .desk{display:grid;grid-template-columns:minmax(32px,1fr) minmax(0,652px) 48px 372px minmax(32px,1fr);grid-template-rows:auto 1fr;align-items:start}
+  .wall{grid-area:1/1/2/-1;align-self:stretch;margin:-1px 0 1px}   /* 1px overlaps hide the seams on scaled screens */
+  .top{grid-area:1/2;padding-top:24px;color:var(--on-wall)}
+  .sheet{grid-area:2/2;position:relative;margin-top:-1px;background:var(--page)}
+  .panel{grid-area:1/4/3/5}
+  h1{font:800 3.6rem/.95 var(--sign);letter-spacing:-.01em;word-spacing:.02em}
 
-  .desk{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:36px;align-items:start}
-
-  /* the day tabs are dividers standing up behind the open sheet */
-  .days{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:4px}
+  .days{display:flex;gap:4px;margin-top:28px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
   .days::-webkit-scrollbar{display:none}
-  .tab{flex:1 0 64px;min-height:70px;padding:9px 4px 10px 10px;border:1px solid var(--line);border-bottom:0;border-radius:7px 7px 0 0;background:var(--tab);text-align:left;line-height:1.2}
-  .tab b{display:block;font-size:1.18rem;font-weight:700;font-stretch:80%;white-space:nowrap}
-  .tab span{font-size:.86rem;color:var(--muted);white-space:nowrap}
-  .tab:hover{background:var(--sheet)}
-  .tab[aria-pressed="true"]{background:var(--sheet);box-shadow:inset 0 4px 0 var(--stamp)}
-  .tab:focus-visible{outline-offset:-4px}
-  .sheet{background:var(--sheet);border:1px solid var(--line);padding:26px 28px 30px;min-height:360px}
-  .sheet h2{font-size:1.6rem;font-weight:720;font-stretch:80%;line-height:1.15}
-  .zone{color:var(--muted);font-size:.95rem;margin-top:4px}
-  .doctors{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px;margin-top:22px}
-  .doctors h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:1.1rem;font-weight:680;padding-bottom:8px;border-bottom:2px solid var(--ink)}
-  .doctors h3 span{font-weight:400;font-size:.92rem;color:var(--muted)}
-  .times{display:grid;grid-template-columns:1fr 1fr;list-style:none;margin:0;padding:0;column-gap:14px}
-  .times li{border-bottom:1px solid var(--line)}
-  .slot{width:100%;min-height:50px;padding:0 10px;border:0;background:none;text-align:left;font-size:1.1rem;font-variant-numeric:tabular-nums}
-  .slot:hover:not(:disabled){background:var(--page)}
-  .slot[aria-pressed="true"],.slot[aria-pressed="true"]:hover{background:var(--manila);color:var(--card-ink);font-weight:700}
-  .slot:disabled{color:var(--muted);text-decoration:line-through;cursor:not-allowed}
-  .note{padding:40px 0;max-width:40ch}
-  .note b{display:block;font-size:1.2rem}
+  .day{flex:1 0 66px;min-height:78px;padding:12px 4px 10px;vertical-align:top;border:0;border-radius:var(--r) var(--r) 0 0;background:none;text-align:center;line-height:1.25;scroll-snap-align:start;transition:background-color .12s}
+  .day i,.day small{display:block;font-style:normal;font-size:.875rem;color:var(--on-wall-soft)}
+  .day b{display:block;font:800 2.1rem/1.05 var(--sign)}
+  .day:not(.ghost):hover{background:color-mix(in srgb,var(--on-wall) 14%,transparent)}
+  .day[aria-pressed="true"],.day[aria-pressed="true"]:hover{background:var(--page);color:var(--ink)}
+  .day[aria-pressed="true"] :is(i,small){color:var(--muted)}
+  .day:focus-visible{outline-offset:-3px}
+  .day[aria-pressed="true"]:focus-visible{outline-color:var(--ink)}
+
+  .sheet{padding-top:29px;min-height:0}
+  .sheet h2,.mine h2{font:800 2rem/1.05 var(--sign)}
+  .zone{color:var(--muted);font-size:.9375rem}
+  .grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:28px;margin-top:20px}
+  .grid h3{padding-bottom:6px;font-size:1rem;font-weight:600}
+  .times{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .slot{height:48px;padding:0;border:0;border-radius:var(--r);background:var(--cell);font-weight:600;transition:background-color .12s,transform .12s var(--ease)}
+  .slot:hover:not(:disabled){background:var(--cell-hover)}
+  .slot:active:not(:disabled),.btn:active:not(:disabled){transform:scale(.97)}
+  .slot[aria-pressed="true"],.slot[aria-pressed="true"]:hover{background:var(--pick);color:var(--on-pick)}
+  .slot:disabled{background:none;color:var(--muted);font-weight:400;text-decoration:line-through;cursor:not-allowed}
+  .away{display:grid;place-items:center;height:48px;border:1px dashed var(--line);border-radius:var(--r);color:var(--muted);font-size:.9375rem}
+  .ghost{pointer-events:none}
+  .ghost.slot{background:var(--cell);opacity:.55}
+  .day.ghost{background:color-mix(in srgb,var(--on-wall) 8%,transparent)}
+  .note{padding:32px 0;max-width:42ch;color:var(--muted)}
+  .note b{display:block;font-size:1.125rem;color:var(--ink)}
   .note .btn{margin-top:16px}
 
-  /* the hospital card: stays paper-coloured in dark mode, like a real card under a lamp */
-  .card{position:sticky;top:20px;background:var(--manila);color:var(--card-ink);border:1px solid var(--manila-edge);border-radius:4px;padding:22px 24px 24px;scroll-margin-top:16px}
-  .card :focus-visible{outline-color:var(--card-ink)}
-  .card h2{font-weight:760;font-stretch:78%;font-size:1.6rem;line-height:1.1;padding-bottom:12px;border-bottom:3px double var(--card-ink)}
-  .row{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:end;gap:10px;min-height:52px;border-bottom:1px solid var(--manila-line)}
+  .panel{position:sticky;top:24px;margin-top:24px;padding:26px 28px 28px;border-radius:12px;background:var(--pick);color:var(--on-pick);scroll-margin-top:16px}
+  .panel :focus-visible{outline-color:var(--on-pick)}
+  /* the appointment card: a line for each detail, written in as you choose, stamped when it is booked */
+  .panel h2{padding-bottom:12px;border-bottom:2px solid var(--on-pick);font:800 2.1rem/1 var(--sign)}
+  .panel h2:focus{outline:0}
+  .row{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:end;gap:10px;min-height:52px;border-bottom:1px solid color-mix(in srgb,var(--on-pick) 32%,transparent)}
   .row dt{padding-bottom:8px}
   .row label{padding-bottom:12px}
-  .row dt,.row label{font-size:.95rem;color:var(--card-label)}
+  .row dt,.row label{font-size:.9375rem;color:var(--on-pick-soft)}
   .row dd,.row input{min-width:0;padding:8px 0 3px;font:400 1.3rem/1.45 Kalam,"Comic Sans MS",cursive;color:var(--pen);overflow-wrap:anywhere}
-  .row .plain{font:500 1.05rem/1.45 Archivo,"Helvetica Neue",Arial,sans-serif;padding-bottom:7px}
-  .row input{width:100%;min-height:51px;border:0;border-radius:0;background:none}
-  .row input::placeholder{color:var(--card-label);opacity:1;font:400 1rem Archivo,"Helvetica Neue",Arial,sans-serif}
-  .row:focus-within{border-bottom-color:var(--card-ink);box-shadow:0 2px 0 var(--card-ink)}
+  .row .plain{padding-bottom:8px;font:500 1rem/1.45 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif}
+  .row input{width:100%;min-height:51px;border:0;border-radius:0;background:none;caret-color:var(--pen)}
+  .row input::placeholder{color:var(--on-pick-soft);opacity:1;font:400 1rem "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif}
   .row input:focus{outline:0}
-  .row.wrong{border-bottom-color:var(--stamp);box-shadow:0 2px 0 var(--stamp)}
-  .err{color:var(--bad);font-size:.95rem;font-weight:550}
-  .err:not(:empty){padding-top:7px}
-  .card .err{color:var(--stamp)}
-  .tip{margin-top:16px;color:var(--card-label)}
-  .btn{min-height:50px;padding:0 20px;border:1px solid var(--btn);border-radius:4px;background:var(--btn);color:var(--btn-ink);font-weight:650}
-  .btn:hover:not(:disabled){text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-  .btn:active:not(:disabled){transform:translateY(1px)}
+  .row:focus-within{border-bottom-color:var(--on-pick);box-shadow:0 2px 0 var(--on-pick)}
+  .row:has([aria-invalid="true"]){border-bottom-color:var(--on-pick-bad);box-shadow:0 2px 0 var(--on-pick-bad)}
+  .write{animation:write .32s var(--ease) backwards}
+  .row:nth-child(2) .write{animation-delay:.07s}
+  .row:nth-child(3) .write{animation-delay:.14s}
+  @keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+  .panel .tip{margin-top:16px;color:var(--on-pick-soft)}
+  .stamp{display:block;width:max-content;margin:20px 0 4px auto;padding:5px 14px 4px;border:4px solid var(--on-pick-bad);border-radius:5px;color:var(--on-pick-bad);font:800 2.2rem/1.1 var(--sign);transform:rotate(-7deg);animation:stamp .22s var(--ease)}
+  @keyframes stamp{from{transform:rotate(-7deg) scale(1.5);opacity:0}}
+  .field label{display:block;margin-bottom:6px;font-weight:600;font-size:.9375rem}
+  .find .field{margin:0}
+  .field input{width:100%;height:50px;padding:0 14px;border:1px solid var(--muted);border-radius:var(--r);background:var(--field);color:var(--ink)}
+  .field input::placeholder{color:var(--muted);opacity:1}
+  .field input[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
+  .err{font-size:.9375rem;font-weight:500;color:var(--bad)}
+  .err:not(:empty){padding-top:8px}
+  .panel .err{color:var(--on-pick-bad)}
+  .btn{min-height:50px;padding:0 22px;border:0;border-radius:var(--r);background:var(--btn);color:var(--btn-ink);font-weight:600;transition:opacity .12s,transform .12s var(--ease)}
+  .btn:hover:not(:disabled){opacity:.88}
   .btn:disabled{opacity:.6;cursor:default}
-  .card .btn{--btn:#1b2a49;--btn-ink:#fff}
-  .text-btn{min-height:44px;padding:0 4px;border:0;background:none;text-decoration:underline;text-underline-offset:3px}
+  .panel .btn,.bar .btn{background:#14211c;color:#fff}
+  .panel form .btn{width:100%;margin-top:24px}
+  .text-btn{min-height:44px;padding:0 4px;border:0;border-radius:4px;background:none;font-weight:500;text-decoration:underline;text-underline-offset:3px}
   .text-btn:hover{text-decoration-thickness:2px}
   .text-btn:disabled{opacity:.6}
-  .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:20px}
-  .stamp{display:block;width:max-content;margin:20px 0 4px auto;padding:5px 14px 4px;border:4px solid var(--stamp);border-radius:5px;color:var(--stamp);font-weight:800;font-stretch:78%;font-size:2rem;line-height:1.1;transform:rotate(-7deg);animation:stamp .22s cubic-bezier(.2,.8,.3,1)}
-  @keyframes stamp{from{transform:rotate(-7deg) scale(1.5);opacity:0}}
+  .panel form .text-btn{display:block;margin:8px auto -12px}
+  .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:22px}
 
-  .mine{margin:76px 0 0;padding:36px 0 64px;border-top:2px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:36px;scroll-margin-top:12px}
-  .mine h2{font-weight:750;font-stretch:78%;font-size:2.3rem;line-height:1.02}
-  .mine .lead{margin-top:10px;color:var(--muted);max-width:34ch}
-  .find label{display:block;font-weight:600;margin-bottom:6px}
-  .find div.line{display:flex;gap:8px}
-  .find input{flex:1;min-width:0;height:50px;padding:0 14px;border:1px solid var(--muted);border-radius:4px;background:var(--sheet)}
-  .bk{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
-  .bk b{display:block;font-size:1.1rem;font-weight:650}
-  .bk .meta{color:var(--muted);font-size:.95rem;overflow-wrap:anywhere}
-  .bk .state{font-weight:650;color:var(--good)}
-  .bk.off b{text-decoration:line-through;font-weight:500}
+  .mine{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:24px 48px;align-items:start;margin-top:72px;padding:40px 0 64px;border-top:1px solid var(--line);scroll-margin-top:8px}
+  .mine{grid-template-rows:auto 1fr}
+  .find{grid-area:1/2/3/3}
+  .find .btn{width:100%;margin-top:12px}
+  .results{min-height:174px;padding:8px 24px;border-radius:12px;background:var(--cell)}
+  .blank{display:grid;place-items:center;align-content:center;gap:12px;min-height:158px;color:var(--muted);text-align:center}
+  .blank svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .bk{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:4px 18px;padding:16px 0}
+  .bk + .bk{border-top:1px solid var(--line)}
+  .bk .date{padding:7px 0 5px;border-radius:var(--r);background:var(--wall);color:var(--on-wall);text-align:center;font-size:.8125rem;line-height:1.15}
+  .bk .date b{display:block;font:800 1.75rem/1 var(--sign)}
+  .bk strong{display:block;font-weight:600}
+  .bk .meta{color:var(--muted);font-size:.9375rem;overflow-wrap:anywhere}
+  .bk .text-btn{color:var(--bad)}
+  .bk.off .date{background:var(--page);color:var(--muted)}
+  .bk.off strong{color:var(--muted);font-weight:400;text-decoration:line-through}
   .bk.off .state{color:var(--bad)}
-  .bk .text-btn{flex:none;color:var(--bad)}
-  .list{margin-top:14px}
 
-  footer{border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
-  footer .wrap{padding-top:22px;padding-bottom:40px}
+  footer{color:var(--muted);font-size:.9375rem}
+  footer .wrap > p{padding:20px 0 40px;border-top:1px solid var(--line)}
 
-  .bar{position:fixed;inset:auto 0 0;z-index:5;display:none;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--manila);color:var(--card-ink);border-top:1px solid var(--manila-edge)}
-  .bar b{display:block;line-height:1.25}
-  .bar span{font-size:.95rem}
-  .bar .btn{--btn:#1b2a49;--btn-ink:#fff;flex:none}
-  .toast{position:fixed;left:50%;bottom:24px;z-index:9;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:13px 18px;border-radius:4px;background:var(--ink);color:var(--page);font-weight:550}
+  .bar{position:fixed;inset:auto 0 0;z-index:5;display:none;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--pick);color:var(--on-pick)}
+  .bar b{display:block;font-weight:700;line-height:1.3}
+  .bar span{font-size:.9375rem;color:var(--on-pick-soft)}
+  .bar .btn{flex:none}
+  .bar .btn:focus-visible{outline-color:var(--on-pick)}
+  .toast{position:fixed;left:50%;bottom:24px;z-index:9;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:13px 18px;border-radius:var(--r);background:var(--ink);color:var(--page);font-weight:500}
 
-  @media (max-width:860px){
-    .desk{grid-template-columns:minmax(0,1fr);gap:28px}
-    .card{position:static}
+  @media (max-width:940px){
+    .desk{grid-template-columns:32px minmax(0,1fr) 32px;grid-template-rows:auto}
+    .panel{grid-area:3/2;position:static;margin-top:32px}
     .bar.show{display:flex}
-    .mine{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:52px}
+    .mine{grid-template-columns:minmax(0,1fr);margin-top:48px;padding-top:32px}
+    .find{grid-area:auto}
+    .bar.show ~ #toasts .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
   }
   @media (max-width:560px){
     .wrap{padding-left:18px;padding-right:18px}
-    header .wrap{padding-top:10px;padding-bottom:10px}
+    header .wrap{padding-top:6px;padding-bottom:6px}
     header nav{gap:0}
-    header nav a,.theme{padding:0 7px;font-size:.95rem}
-    .name{font-size:1.12rem}
-    .intro{padding:20px 0 26px}
-    .intro p{margin-top:12px;font-size:1.05rem}
-    .sheet{padding:20px 16px 24px;min-height:0}
-    .doctors{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px}
-    .doctors h3{display:block}
-    .doctors h3 span{display:block}
-    .times{grid-template-columns:1fr}
-    .card{padding:20px 18px 22px}
-    .find div.line{flex-direction:column}
-    .find input{flex:none}
+    header nav a{padding:0 8px;font-size:.9375rem}
+    .name{gap:8px;font-size:1rem}
+    h1{font-size:3.1rem}
+    .desk{grid-template-columns:18px minmax(0,1fr) 18px}
+    .top{padding-top:18px}
+    .days{margin:22px -18px 0;padding:0 18px;scroll-padding:0 18px}
+    .day{flex-basis:58px;min-height:74px}
+    .sheet{padding-top:23px;min-height:0}
+    .grid{column-gap:14px}
+    .panel{padding:24px 20px}
+    .results{padding:4px 16px}
+    .bk{grid-template-columns:50px minmax(0,1fr) auto;column-gap:12px}
   }
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.stamp{animation:none}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<a class="skip" href="#dayTitle">Skip to the times</a>
 <header>
   <div class="wrap">
-    <a class="name" href="/">Clinic Booking</a>
-    <nav aria-label="Main"><a href="#mine">My bookings</a><button class="theme" id="theme" type="button">Dark</button></nav>
+    <a class="name" href="/"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#fff"/><path d="M13 7v12M7 13h12" stroke="#0f5743" stroke-width="3.4" stroke-linecap="round"/></svg>Clinic Booking</a>
+    <nav aria-label="Main"><a href="#mine">My bookings</a><button class="theme" id="theme" type="button" aria-label="Dark mode"></button></nav>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="intro">
-    <h1>Pick a time. See the doctor.</h1>
-    <p>Choose a time below and write your name on the card. You don't need an account, and you can cancel if your plans change.</p>
-  </section>
-
+<main>
   <div class="desk">
-    <section aria-labelledby="dayTitle">
+    <div class="wall"></div>
+    <section class="top" aria-labelledby="title">
+      <h1 id="title">Book a doctor’s appointment</h1>
       <div class="days" id="days" role="group" aria-label="Choose a day"></div>
-      <div class="sheet" id="sheet"><h2 id="dayTitle">Available times</h2><p class="note">Loading times…</p></div>
     </section>
-    <section class="card" id="card" aria-labelledby="cardTitle"></section>
+    <section class="sheet" id="sheet" aria-labelledby="dayTitle"><h2 id="dayTitle">Available times</h2><p class="zone" role="status">Loading times…</p></section>
+    <section class="panel" id="panel" aria-labelledby="panelTitle"></section>
   </div>
 
-  <section class="mine" id="mine" aria-labelledby="mineTitle">
+  <div class="wrap"><section class="mine" id="mine" aria-labelledby="mineTitle">
     <div>
-      <h2 id="mineTitle">Already booked?</h2>
-      <p class="lead">Find your appointments with the email you used. You can cancel from here too.</p>
+      <h2 id="mineTitle">My bookings</h2>
     </div>
-    <div>
-      <form class="find" id="find" novalidate>
-        <label for="lookup">Email address</label>
-        <div class="line"><input id="lookup" type="email" inputmode="email" autocomplete="email" aria-describedby="lookupErr"><button class="btn" type="submit">Find my bookings</button></div>
-        <div class="err" id="lookupErr" role="alert"></div>
-      </form>
-      <div class="list" id="list" aria-live="polite"></div>
+    <form class="find" id="find" novalidate>
+      <div class="field"><label for="lookup">Email you booked with</label><input id="lookup" name="email" spellcheck="false" type="email" inputmode="email" autocomplete="email" aria-describedby="lookupErr"></div>
+      <div class="err" id="lookupErr" role="alert"></div>
+      <button class="btn" type="submit">Find my bookings</button>
+    </form>
+    <div class="results">
+      <div id="list" aria-live="polite"></div>
       <button class="text-btn" id="more" type="button" hidden>Show more bookings</button>
     </div>
-  </section>
+  </section></div>
 </main>
 
-<footer><div class="wrap">This is a demo clinic, so appointments here are not real. <a href="https://github.com/Chloetrini/clinic-appointment-booking">Read the code and the API guide on GitHub</a>.</div></footer>
+<footer><div class="wrap"><p>Demo clinic. <a href="https://github.com/Chloetrini/clinic-appointment-booking">Code on GitHub</a></p></div></footer>
 
-<div class="bar" id="bar"><div><b id="barWhen"></b><span id="barWho"></span></div><button class="btn" id="barGo" type="button">Add your name</button></div>
+<div class="bar" id="bar"><div><b id="barWhen"></b><span id="barWho"></span></div><button class="btn" id="barGo" type="button">Continue</button></div>
 <div id="toasts" role="status"></div>
 
 <script>
@@ -230,12 +259,15 @@ const lagos = (options, locale = 'en-GB') => new Intl.DateTimeFormat(locale, { t
 const fmt = {
   key: lagos({ year: 'numeric', month: '2-digit', day: '2-digit' }, 'en-CA'),
   weekday: lagos({ weekday: 'short' }),
+  weekdayLong: lagos({ weekday: 'long' }),
   date: lagos({ day: 'numeric' }),
+  month: lagos({ month: 'short' }),
   short: lagos({ day: 'numeric', month: 'short' }),
   long: lagos({ weekday: 'long', day: 'numeric', month: 'long' }),
   time: lagos({ hour: 'numeric', minute: '2-digit', hour12: true }),
 };
 const show = (name, iso) => fmt[name].format(new Date(iso));
+const clock = (iso) => show('time', iso).split(/\s/);   // ['9:30', 'am']
 
 function toast(text) {
   const t = document.createElement('div');
@@ -245,6 +277,11 @@ function toast(text) {
 }
 
 /* ---------- days and times ---------- */
+function renderLoading() {   // same shape as the real timetable, so nothing jumps when it arrives
+  $('days').innerHTML = '<div class="day ghost"></div>'.repeat(9);
+  const column = `<div><h3>&nbsp;</h3><div class="times">${'<span class="slot ghost"></span>'.repeat(8)}</div></div>`;
+  $('sheet').insertAdjacentHTML('beforeend', `<div class="grid" style="--n:2" aria-hidden="true">${column}${column}</div>`);
+}
 async function loadSlots() {
   const r = await api('GET', '/slots');
   if (!r.ok) {
@@ -254,7 +291,7 @@ async function loadSlots() {
   }
   slotById = Object.fromEntries(r.data.slots.map((s) => [s.id, s]));
   slots = r.data.slots.filter((s) => new Date(s.start) > Date.now());
-  if (chosen && !slotById[chosen.id]?.available) { chosen = null; renderCard(); }
+  if (chosen && !slotById[chosen.id]?.available) { chosen = null; renderPanel(); }
   renderDays();
 }
 
@@ -269,52 +306,53 @@ function renderDays() {
   }
   const free = (k) => days[k].filter((s) => s.available).length;
   if (!days[day]) day = keys.find(free) || keys[0];
-  $('days').innerHTML = keys.map((k) => `<button type="button" class="tab" data-day="${k}" aria-pressed="${k === day}" aria-label="${show('long', days[k][0].start)}, ${free(k) ? free(k) + ' free' : 'full'}">
-    <b>${show('weekday', days[k][0].start)} ${show('date', days[k][0].start)}</b><span>${free(k) ? free(k) + ' free' : 'Full'}</span></button>`).join('');
+  $('days').innerHTML = keys.map((k) => `<button type="button" class="day" data-day="${k}" aria-pressed="${k === day}" aria-label="${show('long', days[k][0].start)}, ${free(k) ? free(k) + ' free' : 'full'}">
+    <i>${show('weekday', days[k][0].start)}</i><b>${show('date', days[k][0].start)}</b>${free(k) ? '' : '<small>Full</small>'}</button>`).join('');
 
-  const doctors = {};
-  days[day].forEach((s) => (doctors[s.provider] ||= []).push(s));
-  $('sheet').innerHTML = `<h2 id="dayTitle">${show('long', days[day][0].start)}</h2><p class="zone">Times are in Lagos time.</p>
-    <div class="doctors">${Object.entries(doctors).map(([name, list]) => `<div>
-      <h3>${esc(name)} <span>${list.filter((s) => s.available).length || 'none'} free</span></h3>
-      <ul class="times">${list.map((s) => `<li><button type="button" class="slot" data-id="${esc(s.id)}" ${s.available ? '' : 'disabled'}
-        aria-pressed="${chosen?.id === s.id}" aria-label="${show('time', s.start)} with ${esc(name)}${s.available ? '' : ', already booked'}">${show('time', s.start)}</button></li>`).join('')}</ul></div>`).join('')}</div>`;
+  const today = days[day], doctors = [...new Set(slots.map((s) => s.provider))].sort();
+  const slot = (s) => `<button type="button" class="slot" data-id="${esc(s.id)}" ${s.available ? '' : 'disabled'} aria-pressed="${chosen?.id === s.id}"
+    aria-label="${show('time', s.start)} with ${esc(s.provider)}${s.available ? '' : ', already booked'}">${clock(s.start)[0]}</button>`;
+  $('sheet').innerHTML = `<h2 id="dayTitle">${show('long', today[0].start)}</h2><div class="grid" style="--n:${doctors.length}">${doctors.map((name) =>
+    {
+    const list = today.filter((s) => s.provider === name);
+    return `<div><h3>${esc(name)}</h3>${list.length ? `<div class="times">${list.map(slot).join('')}</div>` : `<p class="away">Not in on ${show('weekdayLong', today[0].start)}</p>`}</div>`;
+  }).join('')}</div>`;
 }
 
 $('days').onclick = (e) => {
-  const b = e.target.closest('.tab'); if (!b) return;
+  const b = e.target.closest('[data-day]'); if (!b) return;
   day = b.dataset.day; renderDays();
-  document.querySelector('.tab[aria-pressed="true"]').focus({ preventScroll: true });
+  document.querySelector('.day[aria-pressed="true"]').focus({ preventScroll: true });
 };
 $('sheet').onclick = (e) => {
   if (e.target.closest('[data-retry]')) return loadSlots();
   const b = e.target.closest('.slot'); if (!b) return;
   chosen = slotById[b.dataset.id];
   document.querySelectorAll('.slot').forEach((el) => el.setAttribute('aria-pressed', el === b));
-  renderCard();
+  renderPanel();
 };
 
-/* ---------- the card: blank, being filled in, then stamped ---------- */
+/* ---------- the appointment card: blank, being filled in, then stamped ---------- */
 const line = (label, value, cls = '') => `<div class="row"><dt>${label}</dt><dd class="${cls}">${value ? esc(value) : ''}</dd></div>`;
-const visit = (s) => `${line('Date', s && show('long', s.start))}${line('Time', s && `${show('time', s.start)} to ${show('time', s.end)}`)}${line('Doctor', s?.provider)}`;
+const visit = (s, cls) => line('Date', s && show('long', s.start), cls) + line('Time', s && `${show('time', s.start)} to ${show('time', s.end)}`, cls) + line('Doctor', s?.provider, cls);
 
-function renderCard() {
+function renderPanel() {
   const s = chosen;
-  $('card').innerHTML = `<h2 id="cardTitle" tabindex="-1">Appointment card</h2><dl>${visit(s)}</dl>` + (s ? `
+  $('panel').innerHTML = `<h2 id="panelTitle" tabindex="-1">Appointment card</h2><dl>${visit(s, 'write')}</dl>` + (s ? `
     <form id="form" novalidate>
-      <div class="row"><label for="name">Name</label><input id="name" autocomplete="name" placeholder="Your full name" aria-describedby="nameErr" value="${esc(draft.name)}"></div>
+      <div class="row"><label for="name">Name</label><input id="name" name="name" autocomplete="name" placeholder="Your full name" aria-describedby="nameErr" value="${esc(draft.name)}"></div>
       <div class="err" id="nameErr"></div>
-      <div class="row"><label for="email">Email</label><input id="email" class="plain" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-describedby="emailErr" value="${esc(draft.email)}"></div>
+      <div class="row"><label for="email">Email</label><input id="email" name="email" class="plain" spellcheck="false" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-describedby="emailErr" value="${esc(draft.email)}"></div>
       <div class="err" id="emailErr"></div>
       <div class="err" id="formErr" role="alert"></div>
-      <div class="acts"><button class="btn" id="book" type="submit">Book this time</button><button class="text-btn" id="clear" type="button">Clear card</button></div>
+      <button class="btn" id="book" type="submit">Book appointment</button><button class="text-btn" id="clear" type="button">Clear</button>
     </form>` : '<p class="tip">Pick a time and it will be written here.</p>');
-  $('barWhen').textContent = s ? `${show('weekday', s.start)} ${show('short', s.start)}` : '';
-  $('barWho').textContent = s ? `${show('time', s.start)}, ${s.provider}` : '';
+  $('barWhen').textContent = s ? `${show('weekday', s.start)} ${show('short', s.start)}, ${show('time', s.start)}` : '';
+  $('barWho').textContent = s ? `with ${s.provider}` : '';
   updateBar();
   if (!s) return;
   $('form').onsubmit = book;
-  $('clear').onclick = () => { chosen = null; draft = { name: '', email: '' }; renderCard(); renderDays(); };
+  $('clear').onclick = () => { chosen = null; draft = { name: '', email: '' }; renderPanel(); renderDays(); };
   ['name', 'email'].forEach((f) => {
     $(f).oninput = () => { draft[f] = $(f).value; if ($(f).getAttribute('aria-invalid') === 'true') check(f); };
     $(f).onblur = () => { if ($(f)?.value) check(f); };
@@ -323,11 +361,10 @@ function renderCard() {
 
 function check(field) {
   const el = $(field), v = el.value.trim();
-  const message = field === 'name' ? (v ? '' : 'Write your name so the doctor knows who to expect.')
-    : !v ? 'Add your email. You will need it to find or cancel this booking.'
-    : EMAIL_RE.test(v) ? '' : 'Check this email. It should look like you@example.com.';
+  const message = field === 'name' ? (v ? '' : 'Add your name.')
+    : !v ? 'Add your email.'
+    : EMAIL_RE.test(v) ? '' : 'Check this email address.';
   el.setAttribute('aria-invalid', message ? 'true' : 'false');
-  el.closest('.row').classList.toggle('wrong', !!message);
   $(field + 'Err').textContent = message;
   return !message;
 }
@@ -360,12 +397,12 @@ async function book(e) {
   }
   if (r.status === 409) {
     toast('Someone just took that time. Please pick another.');
-    chosen = null; renderCard(); await loadSlots();
+    chosen = null; renderPanel(); await loadSlots();
     $('days').scrollIntoView({ block: 'start' });
     return;
   }
-  if (!$('book')) return;   // the card was cleared while we waited
-  $('book').disabled = false; $('book').textContent = 'Book this time';
+  if (!$('book')) return;   // the panel was cleared while we waited
+  $('book').disabled = false; $('book').textContent = 'Book appointment';
   $('formErr').textContent = r.status === 429 ? `Too many tries with this email. Wait ${r.retry || 60} seconds, then try again.`
     : r.data.error === 'slot has already started' ? 'That time has just passed. Please pick a later one.'
     : r.status === 0 ? r.data.error : 'The booking did not go through. Please try again.';
@@ -373,34 +410,37 @@ async function book(e) {
 
 function showBooked(b, slot) {
   chosen = null; draft = { name: '', email: '' };
-  $('card').innerHTML = `<h2 id="cardTitle" tabindex="-1">Appointment card</h2>
+  $('panel').innerHTML = `<h2 id="panelTitle" tabindex="-1">Appointment card</h2>
     <dl>${visit(slot)}${line('Name', b.name)}${line('Email', b.email, 'plain')}${line('Ref', b.id, 'plain')}</dl>
     <strong class="stamp" role="status">Booked</strong>
-    <div class="acts" data-id="${esc(b.id)}"><button class="btn" id="another" type="button">Book another time</button><button class="text-btn" data-cancel type="button">Cancel booking</button></div>`;
-  $('another').onclick = () => { renderCard(); $('days').scrollIntoView({ block: 'start' }); };
+    <div class="acts" data-id="${esc(b.id)}"><button class="btn" id="another" type="button">Book another</button><button class="text-btn" data-cancel type="button">Cancel booking</button></div>`;
+  $('another').onclick = () => { renderPanel(); $('days').scrollIntoView({ block: 'start' }); };
   updateBar();
-  $('cardTitle').focus({ preventScroll: true });
+  $('panelTitle').focus({ preventScroll: true });
 }
 
-/* on small screens the card sits below the times, so a bar carries the choice until the card is in view */
-let cardSeen = false;
-function updateBar() { $('bar').classList.toggle('show', !!chosen && !cardSeen); }
-new IntersectionObserver(([entry]) => { cardSeen = entry.isIntersecting; updateBar(); }, { rootMargin: '0px 0px -140px' }).observe($('card'));
-$('barGo').onclick = () => { $('card').scrollIntoView({ block: 'start' }); $('name').focus({ preventScroll: true }); };
+/* on small screens the panel sits below the times, so a bar carries the choice until the panel is in view */
+let panelSeen = false;
+function updateBar() { $('bar').classList.toggle('show', !!chosen && !panelSeen); }
+new IntersectionObserver(([entry]) => { panelSeen = entry.isIntersecting; updateBar(); }, { rootMargin: '0px 0px -140px' }).observe($('panel'));
+$('barGo').onclick = () => { $('panel').scrollIntoView({ block: 'start' }); $('name').focus({ preventScroll: true }); };
 
 /* ---------- find and cancel ---------- */
+const blank = (text) => `<div class="blank"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>${text}</div>`;
+const showBlank = () => { $('list').innerHTML = blank('Your bookings will show here'); };
 function bookingRow(b) {
   const s = slotById[b.slot_id], on = b.status === 'confirmed';
   const canCancel = on && (!s || new Date(s.start) > Date.now());
-  return `<div class="bk ${on ? '' : 'off'}" data-id="${esc(b.id)}"><div><b>${s ? `${show('long', s.start)}, ${show('time', s.start)}` : 'Appointment'}</b>
-    <span class="meta">${s ? esc(s.provider) + ', for ' : 'For '}${esc(b.name)}. <span class="state">${on ? 'Booked' : 'Cancelled'}</span></span></div>
-    ${canCancel ? '<button class="text-btn" data-cancel type="button">Cancel booking</button>' : ''}</div>`;
+  return `<div class="bk ${on ? '' : 'off'}" data-id="${esc(b.id)}">
+    <div class="date">${s ? `${show('month', s.start)}<b>${show('date', s.start)}</b>` : '<b>–</b>'}</div>
+    <div><strong>${s ? `${show('weekdayLong', s.start)}, ${show('time', s.start)}` : 'Past appointment'}</strong><span class="meta">${s ? esc(s.provider) : esc(b.name)}${on ? '' : ' · <span class="state">Cancelled</span>'}</span></div>
+    ${canCancel ? '<button class="text-btn" data-cancel type="button">Cancel</button>' : ''}</div>`;
 }
 async function findBookings(more = false) {
   if (!more) {
     mineEmail = $('lookup').value.trim().toLowerCase(); mineCursor = null;
     $('lookupErr').textContent = ''; $('more').hidden = true;
-    if (!EMAIL_RE.test(mineEmail)) { $('list').innerHTML = ''; $('lookupErr').textContent = 'Enter the email you booked with, like you@example.com.'; return; }
+    if (!EMAIL_RE.test(mineEmail)) { showBlank(); $('lookupErr').textContent = 'Enter the email you booked with, like you@example.com.'; return; }
   }
   const asked = mineEmail;
   const r = await api('GET', `/bookings?limit=5&email=${encodeURIComponent(asked)}${mineCursor ? '&cursor=' + mineCursor : ''}`);
@@ -408,7 +448,7 @@ async function findBookings(more = false) {
   if (!r.ok) { $('lookupErr').textContent = r.status ? 'Your bookings did not load. Please try again.' : r.data.error; return; }
   const rows = r.data.bookings.map(bookingRow).join('');
   if (more) $('list').insertAdjacentHTML('beforeend', rows);
-  else $('list').innerHTML = rows || '<p class="note">There are no bookings with that email. Check the spelling, or try another one.</p>';
+  else $('list').innerHTML = rows || blank('No bookings with that email');
   mineCursor = r.data.next_cursor; $('more').hidden = !mineCursor;
 }
 $('find').onsubmit = (e) => { e.preventDefault(); findBookings(); };
@@ -417,29 +457,37 @@ $('more').onclick = () => findBookings(true);
 async function cancelClick(e) {
   const b = e.target.closest('[data-cancel]'); if (!b) return;
   if (!b.dataset.sure) {   // first press asks, second press cancels
+    const label = b.dataset.label = b.textContent;
     b.dataset.sure = '1'; b.textContent = 'Yes, cancel it';
-    setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.sure; b.textContent = 'Cancel booking'; } }, 5000);
+    setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.sure; b.textContent = label; } }, 5000);
     return;
   }
   b.disabled = true; b.textContent = 'Cancelling…';
-  const onCard = !!b.closest('#card'), id = b.closest('[data-id]').dataset.id;
+  const onPanel = !!b.closest('#panel'), id = b.closest('[data-id]').dataset.id;
   const r = await api('DELETE', '/bookings/' + encodeURIComponent(id));
   if (!r.ok && r.status !== 409) {
-    b.disabled = false; delete b.dataset.sure; b.textContent = 'Cancel booking';
+    b.disabled = false; delete b.dataset.sure; b.textContent = b.dataset.label;
     toast('The booking was not cancelled. Please try again.'); return;
   }
   toast('Booking cancelled. That time is free again.');
-  if (onCard || document.querySelector('#card .acts')?.dataset.id === id) renderCard();
+  if (onPanel || document.querySelector('#panel .acts')?.dataset.id === id) renderPanel();
   await loadSlots();
   if ($('lookup').value.trim()) findBookings();
 }
 $('list').onclick = cancelClick;
-$('card').addEventListener('click', cancelClick);
+$('panel').addEventListener('click', cancelClick);
 
 /* ---------- light and dark ---------- */
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => (document.documentElement.dataset.theme || (darkQuery.matches ? 'dark' : 'light')) === 'dark';
-function paintTheme() { $('theme').textContent = isDark() ? 'Light' : 'Dark'; $('theme').setAttribute('aria-label', isDark() ? 'Light mode' : 'Dark mode'); }
+const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
+const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>';
+function paintTheme() {   // the icon shows what you will switch to
+  const label = isDark() ? 'Light mode' : 'Dark mode';
+  $('theme').innerHTML = isDark() ? SUN : MOON;
+  document.querySelector('meta[name=theme-color]').content = isDark() ? '#0c4536' : '#0f5743';
+  $('theme').title = label; $('theme').setAttribute('aria-label', label);
+}
 $('theme').onclick = () => {
   const next = isDark() ? 'light' : 'dark';
   document.documentElement.dataset.theme = next;
@@ -448,7 +496,8 @@ $('theme').onclick = () => {
 };
 darkQuery.addEventListener('change', paintTheme);
 
-paintTheme(); renderCard(); loadSlots();
+document.fonts?.load('1rem Kalam');   // ready before the first time is picked, so the handwriting never flashes
+paintTheme(); renderPanel(); showBlank(); renderLoading(); loadSlots();
 </script>
 </body>
 </html>
