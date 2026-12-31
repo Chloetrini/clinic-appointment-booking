@@ -1,8 +1,8 @@
 """Clinic booking API (FastAPI + Postgres).
 
 The rules that must never break live in the database, not in application code:
-  * a partial unique index allows one confirmed booking per slot (level 3)
-  * advisory locks serialise idempotency-key and per-email rate-limit checks (levels 4, 5)
+  * a partial unique index allows one confirmed booking per slot
+  * advisory locks serialise idempotency-key and per-email rate-limit checks
 """
 import base64
 import hashlib
@@ -206,7 +206,7 @@ def both(path: str, methods: list[str], fn) -> None:
     web.add_api_route(path, fn, methods=methods)
 
 
-# ---------- level 1: slots ----------
+# ---------- slots ----------
 def list_slots(request: Request):
     provider = request.query_params.get("provider")
     sql = ("SELECT s.*, NOT EXISTS (SELECT 1 FROM bookings b WHERE b.slot_id = s.id AND b.status = 'confirmed') "
@@ -274,7 +274,7 @@ def reset(body: Any = Body(default=None)):
     return {"ok": True, "slots": len(rows)}
 
 
-# ---------- levels 2-5: create a booking ----------
+# ---------- create a booking ----------
 def place_booking(conn, body: dict) -> tuple[int, dict]:
     slot_id = body.get("slot_id")
     name = body["name"].strip() if isinstance(body.get("name"), str) else ""
@@ -306,7 +306,7 @@ def create_booking(request: Request, body: Any = Body(default=None)):
     rate_email = raw_email.strip().lower() if isinstance(raw_email, str) and raw_email.strip() else None
 
     with pool().connection() as conn:
-        if rate_email:  # level 5: at most 5 attempts per email per minute, failures included
+        if rate_email:  # at most 5 attempts per email per minute, failures included
             conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", ("rl:" + rate_email,))
             conn.execute("DELETE FROM attempts WHERE email = %s AND at < clock_timestamp() - make_interval(secs => %s)",
                          (rate_email, RATE_WINDOW_SECONDS))
@@ -318,7 +318,7 @@ def create_booking(request: Request, body: Any = Body(default=None)):
             conn.execute("INSERT INTO attempts (email) VALUES (%s)", (rate_email,))
 
         body_hash = None
-        if idem_key:  # level 4: same key + same body replays the stored response
+        if idem_key:  # same key + same body replays the stored response
             conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", ("idem:" + idem_key,))
             body_hash = hashlib.sha256(canonical(body).encode()).hexdigest()
             prev = conn.execute("SELECT body_hash, status, response FROM idempotency WHERE key = %s",
@@ -335,7 +335,7 @@ def create_booking(request: Request, body: Any = Body(default=None)):
     return JSONResponse(payload, status_code=status)
 
 
-# ---------- level 4: a person's bookings ----------
+# ---------- a person's bookings ----------
 def list_bookings(request: Request):
     q = request.query_params
     email = q.get("email")
@@ -364,7 +364,7 @@ def list_bookings(request: Request):
     return {"bookings": [booking_json(r) for r in page], "next_cursor": nxt}
 
 
-# ---------- level 1 + 3: one booking, cancel ----------
+# ---------- one booking, cancel ----------
 def get_booking(id: str):
     with pool().connection() as conn:
         row = conn.execute("SELECT * FROM bookings WHERE id = %s", (id,)).fetchone()

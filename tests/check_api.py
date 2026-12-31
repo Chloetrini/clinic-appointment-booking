@@ -1,4 +1,4 @@
-"""End-to-end checks for all five levels.
+"""End-to-end checks for the booking API.
 
     BASE=http://localhost:3000 API_KEY=... python tests/check_api.py
 
@@ -54,19 +54,19 @@ def main():
     slots += [{"id": f"s{i}", "provider": "Dr Ade" if i % 2 else "Dr Bo",
                "start": future(24 + i), "end": future(24.5 + i)} for i in range(12)]
 
-    # level 2: key
+    # API key
     check("401 no key", call("GET", "/slots", key=None)[0], 401)
     check("401 bad key", call("GET", "/slots", key="nope")[0], 401)
     check("401 reset no key", call("POST", "/reset", {"slots": []}, key=None)[0], 401)
 
-    # level 1
+    # slots
     check("reset", call("POST", "/reset", {"slots": slots})[0], 200)
     _, j, _ = call("GET", "/slots")
     check("slots count + earliest first", (len(j["slots"]), j["slots"][0]["id"]), (13, "past"))
     _, j, _ = call("GET", "/slots?provider=Dr%20Bo")
     check("provider filter", all(s["provider"] == "Dr Bo" for s in j["slots"]), True)
 
-    # level 2: validation
+    # validation
     check("blank name", call("POST", "/bookings", {"slot_id": "s0", "name": " ", "email": "a@b.co"})[0], 400)
     check("bad email", call("POST", "/bookings", {"slot_id": "s0", "name": "A", "email": "nope"})[0], 400)
     check("unknown slot", call("POST", "/bookings", {"slot_id": "zz", "name": "A", "email": "a@b.co"})[0], 404)
@@ -78,7 +78,7 @@ def main():
     check("get 404", call("GET", "/bookings/nope")[0], 404)
     check("slot unavailable", next(x for x in call("GET", "/slots")[1]["slots"] if x["id"] == "s0")["available"], False)
 
-    # level 3
+    # double booking and cancelling
     check("taken -> 409", call("POST", "/bookings", {"slot_id": "s0", "name": "B", "email": "b@b.co"})[0], 409)
     check("cancel", call("DELETE", f"/bookings/{bid}")[1]["status"], "cancelled")
     check("cancel again -> 409", call("DELETE", f"/bookings/{bid}")[0], 409)
@@ -90,7 +90,7 @@ def main():
     check("race: exactly one 201", codes.count(201), 1)
     check("race: the rest 409", codes.count(409), 24)
 
-    # level 4: idempotency
+    # idempotency
     body = {"slot_id": "s2", "name": "Ida", "email": "ida@x.io"}
     with ThreadPoolExecutor(2) as ex:
         a, b = list(ex.map(lambda _: call("POST", "/bookings", body, {"Idempotency-Key": "k1"}), range(2)))
@@ -98,7 +98,7 @@ def main():
     check("same key, other body -> 422", call("POST", "/bookings", {**body, "name": "Other"}, {"Idempotency-Key": "k1"})[0], 422)
     check("failed response is replayed too", call("POST", "/bookings", {"slot_id": "s2", "name": "Z", "email": "z@x.io"}, {"Idempotency-Key": "k2"})[0], 409)
 
-    # level 4: paging (5 bookings, 2 per page)
+    # paging (5 bookings, 2 per page)
     for i in range(3, 8):
         call("POST", "/bookings", {"slot_id": f"s{i}", "name": "Pg", "email": "PAGE@x.io"})
     seen, cursor, pages = [], None, 0
@@ -112,7 +112,7 @@ def main():
     for bad in ("0", "51", "abc"):
         check(f"limit={bad} -> 400", call("GET", f"/bookings?email=a@b.co&limit={bad}")[0], 400)
 
-    # level 5: rate limit
+    # rate limit
     rl = [call("POST", "/bookings", {"slot_id": "zz", "name": "R", "email": "rl@x.io"}) for _ in range(6)]
     check("rate limit codes", [r[0] for r in rl], [404, 404, 404, 404, 404, 429])
     check("Retry-After is whole seconds", (rl[5][2].get("Retry-After") or "").isdigit(), True)
